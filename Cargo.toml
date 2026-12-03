@@ -1,0 +1,18 @@
+[package]
+name = "nanobug-sql-plugin"
+version = "0.1.1"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+nanobug-plugin-sdk = { path = "../nanobug/plugins/sdk" }
+serde_json = "1"
+unicode-ident = "1"
+
+[profile.release]
+opt-level = 3
+debug = 0
+strip = true
