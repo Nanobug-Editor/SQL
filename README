@@ -1,0 +1,47 @@
+# SQL for Nanobug
+
+Work with 14 dialects, including PostgreSQL, SQLite and T-SQL.
+
+## Try column completion
+
+Open `orders.pgsql` and paste the query below. In the first line, replace `o.total` with `o.` to see the columns `id` and `total`.
+
+```sql
+SELECT o.id, o.total
+FROM (
+    SELECT id, price * quantity AS total
+    FROM orders
+) AS o;
+```
+
+The plugin reads the open buffer, including unsaved changes. You can try completion without a database connection.
+
+## Choose a dialect
+
+The status bar shows the dialect and how it was selected. Files ending in `.pgsql` use PostgreSQL. Files ending in `.tsql` use T-SQL.
+
+For a regular `.sql` file, try these commands.
+
+- `:sqldialect postgresql` sets the project default.
+- `:sqldialect! sqlite` overrides it for this buffer.
+- `:sqldialect! auto` clears the buffer override.
+- `:sqldialect auto` clears the project default.
+
+## Use different dialects by folder
+
+Add these rules to `.nb/plugin-setting/sql.toml`. Paths start at the project root. The most specific matching directory wins.
+
+```toml
+[dialectByDirectory]
+"migrations/postgres" = "postgresql"
+"tests/fixtures" = "sqlite"
+"reports" = "tsql"
+```
+
+## Diagnostics
+
+Highlighting, completion and basic formatting work offline. For dialects that use SQLFluff, install SQLFluff and its language server, then allow tool execution for the project.
+
+## Supported dialects
+
+Access SQL, ClickHouse, Databricks SQL, DB2, DuckDB, GoogleSQL, H2, MariaDB, MySQL, Oracle SQL, PostgreSQL, Snowflake, SQLite and T-SQL.

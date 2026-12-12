@@ -1,6 +1,6 @@
 name = "SQL"
 id = "sql"
-version = "0.1.1"
+version = "0.2.1"
 description = "SQL syntax, completion, formatting and diagnostics for 14 dialects."
 permissions = ["read_project", "read_document", "edit_document", "run_tool"]
 
@@ -9,6 +9,63 @@ nanobug = "^0.1.1"
 
 [translations.zh-CN]
 description = "支持 14 种 SQL 方言的语法高亮、补全、格式化和诊断。"
+
+[profiles]
+command = "sqldialect"
+reset = "auto"
+extension = "sql"
+directory_key = "dialectByDirectory"
+default = "generic"
+shared = ["document", "format"]
+
+[profiles.choices]
+access-sql = { name = "Access SQL" }
+clickhouse = { name = "ClickHouse" }
+databricks-sql = { name = "Databricks SQL" }
+db2 = { name = "IBM Db2", extensions = ["db2"] }
+duckdb = { name = "DuckDB" }
+googlesql = { name = "GoogleSQL", extensions = ["bqsql"] }
+h2 = { name = "H2" }
+mariadb = { name = "MariaDB" }
+mysql = { name = "MySQL" }
+oracle-sql = { name = "Oracle SQL", extensions = ["pls", "plsql", "pks", "pkb"] }
+postgresql = { name = "PostgreSQL", extensions = ["pgsql", "psql"] }
+snowflake = { name = "Snowflake" }
+sqlite = { name = "SQLite" }
+tsql = { name = "T-SQL", extensions = ["tsql"] }
+
+[profiles.messages.en]
+usage = "Use :sqldialect[!] <dialect-id|auto>"
+file = "Open a .sql file to set a buffer dialect"
+buffer_set = "Buffer SQL dialect set to {name}"
+project_set = "Project SQL dialect set to {name}"
+save_error = "Could not save the SQL dialect. {error}"
+status_default = "SQL · Generic"
+status_choice = "SQL · {name} ({source})"
+source_extension = "suffix"
+source_buffer = "buffer override"
+source_project = "project default"
+source_directory = "directory rule"
+
+[profiles.messages.zh-CN]
+usage = "用法为 :sqldialect[!] <方言 ID|auto>"
+file = "请打开 .sql 文件再设置缓冲区方言"
+buffer_set = "缓冲区 SQL 方言已设为 {name}"
+project_set = "项目 SQL 方言已设为 {name}"
+save_error = "无法保存 SQL 方言设置。{error}"
+status_default = "SQL · 通用"
+status_choice = "SQL · {name}（{source}）"
+source_extension = "文件后缀"
+source_buffer = "缓冲区覆盖"
+source_project = "项目默认"
+source_directory = "目录规则"
+
+[[languages]]
+filetype = "sql"
+extensions = ["sql", "bqsql", "db2", "pgsql", "pkb", "pks", "pls", "plsql", "psql", "tsql"]
+grammar = "sql"
+roles = { "sql.table" = "type", "sql.column" = "", "sql.alias" = "", "sql.parameter" = "attribute" }
+comment = ["-- ", ""]
 
 [[modules]]
 id = "document"
@@ -38,102 +95,228 @@ document_extensions = ["sql"]
 id = "clickhouse"
 wasm = "nanobug_sql_plugin.wasm"
 rule = "detect.js"
-language_server = "sql-clickhouse"
 provides = ["complete", "diagnose"]
 document_extensions = ["sql"]
+[modules.language_server]
+language = "sql"
+extensions = ["sql"]
+active_only = true
+settings_id = "clickhouse"
+executable = "sqlfluff-lsp"
+args = ["serve", "--dialect=clickhouse", "--templater=raw", "--sqlfluff-path={tool:sqlfluff}"]
+environment = { PYTHONIOENCODING = "utf-8" }
+guest_completion = true
+snapshot_extension = "sql"
+scalar_positions = true
 
 [[modules]]
 id = "databricks-sql"
 wasm = "nanobug_sql_plugin.wasm"
 rule = "detect.js"
-language_server = "sql-databricks"
 provides = ["complete", "diagnose"]
 document_extensions = ["sql"]
+[modules.language_server]
+language = "sql"
+extensions = ["sql"]
+active_only = true
+settings_id = "databricks-sql"
+executable = "sqlfluff-lsp"
+args = ["serve", "--dialect=databricks", "--templater=raw", "--sqlfluff-path={tool:sqlfluff}"]
+environment = { PYTHONIOENCODING = "utf-8" }
+guest_completion = true
+snapshot_extension = "sql"
+scalar_positions = true
 
 [[modules]]
 id = "db2"
 wasm = "nanobug_sql_plugin.wasm"
 rule = "detect.js"
-language_server = "sql-db2"
 provides = ["complete", "diagnose"]
 document_extensions = ["sql", "db2"]
+[modules.language_server]
+language = "sql"
+extensions = ["sql", "db2"]
+active_only = true
+settings_id = "db2"
+executable = "sqlfluff-lsp"
+args = ["serve", "--dialect=db2", "--templater=raw", "--sqlfluff-path={tool:sqlfluff}"]
+environment = { PYTHONIOENCODING = "utf-8" }
+guest_completion = true
+snapshot_extension = "sql"
+scalar_positions = true
 
 [[modules]]
 id = "duckdb"
 wasm = "nanobug_sql_plugin.wasm"
 rule = "detect.js"
-language_server = "sql-duckdb"
 provides = ["complete", "diagnose"]
 document_extensions = ["sql"]
+[modules.language_server]
+language = "sql"
+extensions = ["sql"]
+active_only = true
+settings_id = "duckdb"
+executable = "sqlfluff-lsp"
+args = ["serve", "--dialect=duckdb", "--templater=raw", "--sqlfluff-path={tool:sqlfluff}"]
+environment = { PYTHONIOENCODING = "utf-8" }
+guest_completion = true
+snapshot_extension = "sql"
+scalar_positions = true
 
 [[modules]]
 id = "googlesql"
 wasm = "nanobug_sql_plugin.wasm"
 rule = "detect.js"
-language_server = "sql-bigquery"
 provides = ["complete", "diagnose"]
 document_extensions = ["sql", "bqsql"]
+[modules.language_server]
+language = "sql"
+extensions = ["sql", "bqsql"]
+active_only = true
+settings_id = "googlesql"
+executable = "sqlfluff-lsp"
+args = ["serve", "--dialect=bigquery", "--templater=raw", "--sqlfluff-path={tool:sqlfluff}"]
+environment = { PYTHONIOENCODING = "utf-8" }
+guest_completion = true
+snapshot_extension = "sql"
+scalar_positions = true
 
 [[modules]]
 id = "h2"
 wasm = "nanobug_sql_plugin.wasm"
 rule = "detect.js"
-language_server = "sql-h2"
 provides = ["complete", "diagnose"]
 document_extensions = ["sql"]
+[modules.language_server]
+language = "sql"
+extensions = ["sql"]
+active_only = true
+settings_id = "h2"
+executable = "sqls"
+args = ["--config", "{project:.nb/sqls-h2.yml}"]
 
 [[modules]]
 id = "mariadb"
 wasm = "nanobug_sql_plugin.wasm"
 rule = "detect.js"
-language_server = "sql-mariadb"
 provides = ["complete", "diagnose"]
 document_extensions = ["sql"]
+[modules.language_server]
+language = "sql"
+extensions = ["sql"]
+active_only = true
+settings_id = "mariadb"
+executable = "sqlfluff-lsp"
+args = ["serve", "--dialect=mariadb", "--templater=raw", "--sqlfluff-path={tool:sqlfluff}"]
+environment = { PYTHONIOENCODING = "utf-8" }
+guest_completion = true
+snapshot_extension = "sql"
+scalar_positions = true
 
 [[modules]]
 id = "mysql"
 wasm = "nanobug_sql_plugin.wasm"
 rule = "detect.js"
-language_server = "sql-mysql"
 provides = ["complete", "diagnose"]
 document_extensions = ["sql"]
+[modules.language_server]
+language = "sql"
+extensions = ["sql"]
+active_only = true
+settings_id = "mysql"
+executable = "sqlfluff-lsp"
+args = ["serve", "--dialect=mysql", "--templater=raw", "--sqlfluff-path={tool:sqlfluff}"]
+environment = { PYTHONIOENCODING = "utf-8" }
+guest_completion = true
+snapshot_extension = "sql"
+scalar_positions = true
 
 [[modules]]
 id = "oracle-sql"
 wasm = "nanobug_sql_plugin.wasm"
 rule = "detect.js"
-language_server = "sql-oracle"
 provides = ["complete", "diagnose"]
 document_extensions = ["sql", "pls", "plsql", "pks", "pkb"]
+[modules.language_server]
+language = "sql"
+extensions = ["sql", "pls", "plsql", "pks", "pkb"]
+active_only = true
+settings_id = "oracle-sql"
+executable = "sqlfluff-lsp"
+args = ["serve", "--dialect=oracle", "--templater=raw", "--sqlfluff-path={tool:sqlfluff}"]
+environment = { PYTHONIOENCODING = "utf-8" }
+guest_completion = true
+snapshot_extension = "sql"
+scalar_positions = true
 
 [[modules]]
 id = "postgresql"
 wasm = "nanobug_sql_plugin.wasm"
 rule = "detect.js"
-language_server = "sql-postgres"
 provides = ["complete", "diagnose"]
 document_extensions = ["sql", "pgsql", "psql"]
+[modules.language_server]
+language = "sql"
+extensions = ["sql", "pgsql", "psql"]
+active_only = true
+settings_id = "postgresql"
+executable = "sqlfluff-lsp"
+args = ["serve", "--dialect=postgres", "--templater=raw", "--sqlfluff-path={tool:sqlfluff}"]
+environment = { PYTHONIOENCODING = "utf-8" }
+guest_completion = true
+snapshot_extension = "sql"
+scalar_positions = true
 
 [[modules]]
 id = "snowflake"
 wasm = "nanobug_sql_plugin.wasm"
 rule = "detect.js"
-language_server = "sql-snowflake"
 provides = ["complete", "diagnose"]
 document_extensions = ["sql"]
+[modules.language_server]
+language = "sql"
+extensions = ["sql"]
+active_only = true
+settings_id = "snowflake"
+executable = "sqlfluff-lsp"
+args = ["serve", "--dialect=snowflake", "--templater=raw", "--sqlfluff-path={tool:sqlfluff}"]
+environment = { PYTHONIOENCODING = "utf-8" }
+guest_completion = true
+snapshot_extension = "sql"
+scalar_positions = true
 
 [[modules]]
 id = "sqlite"
 wasm = "nanobug_sql_plugin.wasm"
 rule = "detect.js"
-language_server = "sql-sqlite"
 provides = ["complete", "diagnose"]
 document_extensions = ["sql"]
+[modules.language_server]
+language = "sql"
+extensions = ["sql"]
+active_only = true
+settings_id = "sqlite"
+executable = "sqlfluff-lsp"
+args = ["serve", "--dialect=sqlite", "--templater=raw", "--sqlfluff-path={tool:sqlfluff}"]
+environment = { PYTHONIOENCODING = "utf-8" }
+guest_completion = true
+snapshot_extension = "sql"
+scalar_positions = true
 
 [[modules]]
 id = "tsql"
 wasm = "nanobug_sql_plugin.wasm"
 rule = "detect.js"
-language_server = "sql-tsql"
 provides = ["complete", "diagnose"]
 document_extensions = ["sql", "tsql"]
+[modules.language_server]
+language = "sql"
+extensions = ["sql", "tsql"]
+active_only = true
+settings_id = "tsql"
+executable = "sqlfluff-lsp"
+args = ["serve", "--dialect=tsql", "--templater=raw", "--sqlfluff-path={tool:sqlfluff}"]
+environment = { PYTHONIOENCODING = "utf-8" }
+guest_completion = true
+snapshot_extension = "sql"
+scalar_positions = true

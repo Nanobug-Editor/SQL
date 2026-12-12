@@ -1,13 +1,18 @@
 [package]
 name = "nanobug-sql-plugin"
-version = "0.1.1"
+version = "0.2.1"
 edition = "2024"
 publish = false
+
+[features]
+legacy-format = []
 
 [lib]
 crate-type = ["cdylib"]
 
 [dependencies]
+anyhow = "1"
+sqlformat = "0.5.0"
 nanobug-plugin-sdk = { path = "../nanobug/plugins/sdk" }
 serde_json = "1"
 unicode-ident = "1"
@@ -16,3 +21,9 @@ unicode-ident = "1"
 opt-level = 3
 debug = 0
 strip = true
+
+[profile.compatibility]
+inherits = "release"
+opt-level = "z"
+lto = true
+codegen-units = 1

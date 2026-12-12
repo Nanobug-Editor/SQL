@@ -1,0 +1,47 @@
+# SQL 言語サポート
+
+同じプロジェクトで PostgreSQL、SQLite、T-SQL など、14 種類の SQL 方言を使えます。
+
+## 列名の補完を試す
+
+`orders.pgsql` を開き、次のクエリを貼り付けます。先頭行の `o.total` を `o.` に書き換えると、補完候補に `id` と `total` が表示されます。
+
+```sql
+SELECT o.id, o.total
+FROM (
+    SELECT id, price * quantity AS total
+    FROM orders
+) AS o;
+```
+
+保存前の変更も含めて、現在のバッファから補完候補を取得します。データベースへの接続は不要です。
+
+## 方言を選ぶ
+
+ステータスバーに現在の方言と選択理由が表示されます。`.pgsql` には PostgreSQL、`.tsql` には T-SQL が適用されます。
+
+通常の `.sql` ファイルでは、次のコマンドで方言を切り替えられます。
+
+- `:sqldialect postgresql` でプロジェクトの既定値を PostgreSQL に設定します。
+- `:sqldialect! sqlite` で現在のバッファだけに SQLite を適用します。
+- `:sqldialect! auto` でバッファの指定を解除します。
+- `:sqldialect auto` でプロジェクトの既定値を解除します。
+
+## ディレクトリごとに方言を設定する
+
+`.nb/plugin-setting/sql.toml` に次の設定を追加します。パスはプロジェクトのルートからの相対パスです。複数の規則が一致した場合は、最も深い階層のディレクトリが優先されます。
+
+```toml
+[dialectByDirectory]
+"migrations/postgres" = "postgresql"
+"tests/fixtures" = "sqlite"
+"reports" = "tsql"
+```
+
+## リアルタイム診断
+
+構文の強調表示、補完、基本的な整形はオフラインで使えます。SQLFluff を使う方言では、SQLFluff とその言語サーバーをインストールし、プロジェクトでツールの実行を許可してください。
+
+## 対応する方言
+
+Access SQL、ClickHouse、Databricks SQL、DB2、DuckDB、GoogleSQL、H2、MariaDB、MySQL、Oracle SQL、PostgreSQL、Snowflake、SQLite、T-SQL。

@@ -5,10 +5,70 @@
 
 ((literal) @string
   (#match? @string "^(?i:[enxb])?'"))
-((literal) @constant
-  (#match? @constant "^[+-]?[0-9.]"))
+((literal) @number
+  (#match? @number "^[+-]?[0-9]+$"))
+((literal) @number.float
+  (#match? @number.float "^[+-]?[0-9.][0-9]*[.eE]|^[+-]?[.][0-9]"))
 [(keyword_true) (keyword_false) (keyword_null)] @constant
-(parameter) @attribute
+(parameter) @sql.parameter
+(_ alias: (identifier) @sql.alias)
+(field (identifier) @sql.column)
+(column_definition (identifier) @sql.column)
+
+; Keep function invocations distinct from qualified object references.
+[
+  (all_fields (object_reference (identifier) @sql.table))
+  (alter_column (object_reference (identifier) @sql.table))
+  (alter_materialized_view (object_reference (identifier) @sql.table))
+  (alter_policy (object_reference (identifier) @sql.table))
+  (alter_sequence (object_reference (identifier) @sql.table))
+  (alter_table (object_reference (identifier) @sql.table))
+  (alter_type (object_reference (identifier) @sql.table))
+  (alter_view (object_reference (identifier) @sql.table))
+  (array (object_reference (identifier) @sql.table))
+  (array_type (object_reference (identifier) @sql.table))
+  (cast (object_reference (identifier) @sql.table))
+  (column_definition (object_reference (identifier) @sql.table))
+  (comment_statement (object_reference (identifier) @sql.table))
+  (constraint (object_reference (identifier) @sql.table))
+  (create_function (object_reference (identifier) @sql.table))
+  (create_index (object_reference (identifier) @sql.table))
+  (create_materialized_view (object_reference (identifier) @sql.table))
+  (create_policy (object_reference (identifier) @sql.table))
+  (create_procedure (object_reference (identifier) @sql.table))
+  (create_query (object_reference (identifier) @sql.table))
+  (create_sequence (object_reference (identifier) @sql.table))
+  (create_table (object_reference (identifier) @sql.table))
+  (create_trigger (object_reference (identifier) @sql.table))
+  (create_type (object_reference (identifier) @sql.table))
+  (create_view (object_reference (identifier) @sql.table))
+  (drop_function (object_reference (identifier) @sql.table))
+  (drop_index (object_reference (identifier) @sql.table))
+  (drop_materialized_view (object_reference (identifier) @sql.table))
+  (drop_procedure (object_reference (identifier) @sql.table))
+  (drop_sequence (object_reference (identifier) @sql.table))
+  (drop_table (object_reference (identifier) @sql.table))
+  (drop_type (object_reference (identifier) @sql.table))
+  (drop_view (object_reference (identifier) @sql.table))
+  (field (object_reference (identifier) @sql.table))
+  (from (object_reference (identifier) @sql.table))
+  (function_argument (object_reference (identifier) @sql.table))
+  (function_declaration (object_reference (identifier) @sql.table))
+  (function_set (object_reference (identifier) @sql.table))
+  (grant_statement (object_reference (identifier) @sql.table))
+  (insert (object_reference (identifier) @sql.table))
+  (object_reference (object_reference (identifier) @sql.table))
+  (refresh_materialized_view (object_reference (identifier) @sql.table))
+  (relation (object_reference (identifier) @sql.table))
+  (rename_object (object_reference (identifier) @sql.table))
+  (reset_statement (object_reference (identifier) @sql.table))
+  (revoke_statement (object_reference (identifier) @sql.table))
+  (set_statement (object_reference (identifier) @sql.table))
+  (statement (object_reference (identifier) @sql.table))
+  (subquery (object_reference (identifier) @sql.table))
+  (var_declaration (object_reference (identifier) @sql.table))
+  (when_clause (object_reference (identifier) @sql.table))
+]
 
 (invocation . (object_reference name: (identifier) @function))
 (cast (keyword_cast) @function)

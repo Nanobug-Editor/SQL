@@ -1,0 +1,47 @@
+# SQL 语言支持
+
+在同一项目中使用 PostgreSQL、SQLite、T-SQL 等 14 种方言。
+
+## 试用列名补全
+
+打开 `orders.pgsql`，粘贴下面的查询。把第一行的 `o.total` 改成 `o.`，补全列表就会显示 `id` 和 `total` 两列。
+
+```sql
+SELECT o.id, o.total
+FROM (
+    SELECT id, price * quantity AS total
+    FROM orders
+) AS o;
+```
+
+插件直接读取当前缓冲区，包括尚未保存的修改。无需连接数据库即可试用补全。
+
+## 选择方言
+
+状态栏显示当前方言和识别依据。`.pgsql` 文件使用 PostgreSQL，`.tsql` 文件使用 T-SQL。
+
+对于普通的 `.sql` 文件，可以用以下命令切换方言。
+
+- `:sqldialect postgresql` 将项目默认方言设为 PostgreSQL。
+- `:sqldialect! sqlite` 仅对当前缓冲区使用 SQLite。
+- `:sqldialect! auto` 清除当前缓冲区的指定方言。
+- `:sqldialect auto` 清除项目默认方言。
+
+## 按目录指定方言
+
+在 `.nb/plugin-setting/sql.toml` 中添加以下规则。路径相对于项目根目录，多条规则匹配时使用最具体的目录。
+
+```toml
+[dialectByDirectory]
+"migrations/postgres" = "postgresql"
+"tests/fixtures" = "sqlite"
+"reports" = "tsql"
+```
+
+## 实时诊断
+
+语法高亮、补全和基础格式化可离线使用。若所选方言使用 SQLFluff，请安装 SQLFluff 和对应的语言服务器，并允许当前项目运行工具。
+
+## 支持的方言
+
+Access SQL、ClickHouse、Databricks SQL、DB2、DuckDB、GoogleSQL、H2、MariaDB、MySQL、Oracle SQL、PostgreSQL、Snowflake、SQLite 和 T-SQL。

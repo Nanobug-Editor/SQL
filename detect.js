@@ -9,6 +9,6 @@ try {
 }
 return {
   active: true,
-  startLanguageServer: typeof host.context.projectSqlDialect === "string",
+  startLanguageServer: typeof host.context.projectProfile === "string",
   excludeDirs: excluded,
 };
