@@ -1,6 +1,6 @@
 //! Offline, token-preserving formatting for ordinary SQL statements.
 use anyhow::{Result, ensure};
-use nanobug_plugin_sdk::document_wire::MAX_DOCUMENT_BYTES;
+use nanobug_plugin_sdk::MAX_DOCUMENT_BYTES;
 
 #[cfg(target_arch = "wasm32")]
 use nanobug_plugin_sdk::{DocumentSnapshot, Edit, Output};
@@ -35,6 +35,10 @@ pub(super) fn format_error(message: impl Into<String>) -> Output {
 
 /// Format shared SQL syntax without discarding literal, identifier or comment text.
 pub(super) fn format_sql(source: &str) -> Result<String> {
+    ensure!(
+        source.len() <= MAX_DOCUMENT_BYTES,
+        "SQL exceeds the document size limit"
+    );
     ensure!(
         !source.contains('$')
             && !source.contains("/*")
@@ -139,6 +143,32 @@ fn sql_tokens(source: &str, mut separator: impl FnMut(usize)) -> Vec<&str> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn utf8_limit_is_inclusive_and_applies_to_the_result_too() -> Result<()> {
+        let query = "select '测试';";
+        for size in [MAX_DOCUMENT_BYTES - 1, MAX_DOCUMENT_BYTES] {
+            let source = format!("{query}{}", " ".repeat(size - query.len()));
+            assert!(format_sql(&source)?.contains("测试"));
+        }
+        let oversized = format!(
+            "{query}{}",
+            " ".repeat(MAX_DOCUMENT_BYTES - query.len() + 1)
+        );
+        assert!(
+            format_sql(&oversized)
+                .unwrap_err()
+                .to_string()
+                .contains("limit")
+        );
+        let expanded = "select 1,2;".repeat(MAX_DOCUMENT_BYTES / 11);
+        assert!(
+            format_sql(&expanded)
+                .unwrap_err()
+                .to_string()
+                .contains("limit")
+        );
+        Ok(())
+    }
     #[test]
     fn statement_boundaries_ignore_quotes_and_comments() -> Result<()> {
         let source = "select 'a;''b' as \"c;d\"; select 42 -- keep ; here\nfrom t;";
